@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Панель ведучого — Таємниця Замку · KEYTOPIA</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#120a38">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{--navy:#120a38;--panel:#1d1250;--line:rgba(255,255,255,.14);--gold:#ffc93c;--ok:#4cd07d;--act:#58d0e8;--skip:#b39ddb;--bad:#ff7b6b;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:#fff;font:16px/1.45 Nunito,system-ui,sans-serif}
+h1,h2,h3{font-family:Fredoka,sans-serif;margin:0;line-height:1.15}
+button,input,select{font:inherit}
+button{cursor:pointer;min-height:40px;border-radius:10px;border:2px solid var(--line);background:#2a1d6e;color:#fff;padding:.3em .8em}
+button:disabled{opacity:.4;cursor:default}
+:where(button,input,select):focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gold{background:linear-gradient(#ffe27a,#ffb300);color:#3b2200;border-color:#9a6200;font-weight:800}
+.danger{background:#7a1f2b;border-color:var(--bad)}
+.w{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+header p{margin:.2em 0 0;opacity:.75;font-size:.9em}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+label{display:block;font-weight:700;margin:0 0 10px}
+label input,label select{display:block;width:100%;margin-top:4px;padding:.45em .6em;border-radius:10px;border:2px solid var(--line);background:#120a38;color:#fff}
+.team{font-size:.8em;text-transform:uppercase;letter-spacing:.1em;opacity:.7}
+.state{display:inline-block;margin-left:6px;padding:.1em .6em;border-radius:2em;font-size:.8em;font-weight:800;background:#333;vertical-align:middle}
+.state.run{background:var(--ok);color:#06210f}.state.pause{background:var(--gold);color:#3b2200}.state.end{background:var(--bad);color:#2a0500}.state.win{background:var(--gold);color:#3b2200}
+.clock{font:700 56px/1 Fredoka,sans-serif;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--bad)}
+.sub{opacity:.7;font-size:.9em}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.stats div{background:rgba(255,255,255,.06);border-radius:10px;padding:8px}
+.stats b{display:block;font-size:1.4em;font-family:Fredoka,sans-serif}
+ol.stages{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.st{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.03)}
+.st.in_progress{border-color:var(--act);box-shadow:0 0 0 2px rgba(88,208,232,.25)}
+.st.completed{opacity:.85}
+.st .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.st h3{font-size:1.1em;flex:1;min-width:160px}
+.pill{padding:.15em .7em;border-radius:2em;font-weight:800;font-size:.8em;background:#3a3358}
+.pill.available{background:#3a3358;color:#fff}
+.pill.in_progress{background:var(--act);color:#04222a}
+.pill.completed{background:var(--ok);color:#06210f}
+.pill.skipped{background:var(--skip);color:#1d0f3d}
+.pill.locked{background:#2a2540;color:#aaa}
+.st .meta{font-size:.88em;opacity:.8;margin:6px 0 0}
+.st .ans{font-size:.88em;margin:4px 0 0}
+.st .ans span{background:rgba(255,201,60,.15);border-radius:6px;padding:0 .3em}
+.hints{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.hints button{min-width:46px}
+.hints button[aria-pressed=true]{background:var(--gold);color:#3b2200;border-color:#9a6200}
+.htext{font-size:.92em;margin-top:6px;background:rgba(255,255,255,.06);border-left:3px solid var(--gold);border-radius:6px;padding:6px 10px}
+.htext[hidden]{display:none}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.log{max-height:220px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace;background:#0c0628;border-radius:10px;padding:8px;margin:8px 0 0;list-style:none}
+.log li.warn{color:#ffd28a}
+.win{border:2px solid var(--gold);background:linear-gradient(135deg,#3b2a8a,#1d1250)}
+.win[hidden]{display:none}
+.note{font-size:.85em;opacity:.7;margin-top:16px}
+</style>
+</head>
+<body>
+<main class="w">
+<header>
+ <div><h1>🏰 Панель ведучого — «Таємниця Замку»</h1><p>Демо-макет: дані зберігаються лише в цьому браузері, обладнання не підключене.</p></div>
+ <div class="row" style="margin:0"><button id="newGame">Нова гра</button></div>
+</header>
+
+<div class="grid">
+<aside class="box" aria-labelledby="teamH">
+ <h2 id="teamH" class="team">Команда <span class="state" id="state">Не почато</span></h2>
+ <label for="team" style="margin-top:10px">Назва команди<input id="team" maxlength="40" autocomplete="off"></label>
+ <label for="players">Кількість учасників<select id="players"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+ <div class="clock" id="clock" aria-live="off">60:00</div>
+ <div class="sub">Залишок часу · пройшло <span id="elapsed">0:00</span></div>
+ <div class="row">
+  <button class="gold" id="startBtn">▶ Старт</button>
+  <button id="pauseBtn" disabled>⏸ Пауза</button>
+  <button class="danger" id="stopBtn" disabled>⛔ Аварійне завершення</button>
+ </div>
+ <div class="stats">
+  <div>Етап<b id="curStage">—</b></div>
+  <div>Пройдено<b id="doneCnt">0 / 8</b></div>
+  <div>Підказки<b id="hintCnt">0</b></div>
+  <div>Пропущено<b id="skipCnt">0</b></div>
+ </div>
+ <h3 style="margin-top:16px;font-size:1em">Журнал подій</h3>
+ <ol class="log" id="log" aria-live="polite"></ol>
+</aside>
+
+<section aria-labelledby="stH">
+ <div class="box win" id="win" hidden>
+  <h2>🎉 Скарбницю відкрито!</h2>
+  <p>Вітаємо, юні дослідники! Ви розкрили таємницю Королівства! Ви не лише знайшли Великий Ключ, а й довели, що справжня сила — у розумі, уважності та дружбі.</p>
+  <p><b>Нагорода команди:</b> 300 XP кожному · значок Castle Explorer · королівський артефакт «Великий Золотий Ключ»</p>
+  <p class="sub" id="winInfo"></p>
+ </div>
+ <div class="box">
+  <h2 id="stH" style="margin-bottom:12px">Етапи кімнати</h2>
+  <ol class="stages" id="stages"></ol>
+ </div>
+ <p class="note">Кнопка «Сигнал датчика» імітує подію від механізму: сервер приймає її, лише якщо етап активний, і не дає нагороду двічі (ТЗ, п. 16; тест-кейси TC-08, TC-09, TC-12).</p>
+</section>
+</div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var KEY="kt_host_castle_room",DUR=60*60*1000;
+var STAGES=[
+ {id:"knight_crest",n:"Герб лицаря",t:"05–11 хв",ans:"Корона → Лев → Меч → Орел",out:"шухляда з 1-м фрагментом карти",
+  h:["Прочитайте послання ще раз. Який символ стоїть першим?","Корона стоїть першою.","Правильна послідовність: корона, лев, меч, орел."]},
+ {id:"royal_library",n:"Таємниця бібліотеки",t:"11–18 хв",ans:"книга з левом",out:"сувій «Шукай там, де лицар залишив свою зброю»",
+  h:["Згадайте, який символ означає хоробрість.","Подивіться на підказку лицаря.","Зверніть увагу на книгу із зображенням лева."]},
+ {id:"knight_armory",n:"Зброярня лицарів",t:"18–25 хв",ans:"лев → хоробрість, дерево → життя, сонце → світло",out:"коробка з трьома кристалами",
+  h:["Кожен щит має пару серед підказок на стіні.","Лев — це символ хоробрості.","Лев — хоробрість, дерево — життя, сонце — світло."]},
+ {id:"secret_cipher",n:"Таємне послання",t:"25–31 хв",ans:"СКАРБ, далі число 4",out:"число 4 — номер наступного механізму",
+  h:["Кожен символ — це одна літера з таблиці.","Перший символ ☀ — це літера С.","Слово — СКАРБ."]},
+ {id:"secret_wall",n:"Механізм таємної стіни",t:"31–39 хв",ans:"Сонце → Місяць → Зірка → Корона",out:"ніша з листом Морока",
+  h:["Що буває першим: день чи ніч?","Сонце перше, корона остання.","Сонце, місяць, зірка, корона."]},
+ {id:"morok_investigation",n:"Розслідування Морока",t:"39–46 хв",ans:"Морок виконував королівський наказ",out:"мапа сховища (доказ №3)",
+  h:["Чи можна вірити лише першому листу?","Прочитайте королівський наказ — доказ №2.","Морок сховав ключ за наказом короля, він не злодій."]},
+ {id:"three_keys",n:"Три ключі",t:"46–51 хв",ans:"золотий ключ",out:"останній конверт",
+  h:["Який метал блищить, як сонце?","Не бронзовий і не срібний.","Потрібен золотий ключ."]},
+ {id:"royal_treasure",n:"Великий Золотий Ключ",t:"51–57 хв",ans:"карта → символ механізму → 3 кристали → поворот ключа",out:"скарбниця, артефакт, нагородження",
+  h:["Складіть три фрагменти карти разом.","Знайдіть на карті символ механізму, кристали ставте за кольором гнізд.","Встановіть три кристали, потім поверніть Великий Ключ у центрі."]}
+];
+var LABEL={locked:"Очікує",available:"Можна почати",in_progress:"Активний",completed:"Пройдено",skipped:"Пропущено ведучим"};
+
+function fresh(){return{team:"Юні дослідники",players:4,status:"idle",startedAt:0,pausedMs:0,pauseAt:0,endedAt:0,
+ st:STAGES.map(function(_,i){return{s:i?"locked":"available",h:0}}),rewarded:false,log:[]}}
+var S=load();
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.st&&s.st.length==STAGES.length)return s}catch(x){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}}
+function now(){return Date.now()}
+function elapsed(){if(!S.startedAt)return 0;var end=S.endedAt||(S.status=="paused"?S.pauseAt:now());return Math.max(0,end-S.startedAt-S.pausedMs)}
+function fmt(ms){var s=Math.floor(Math.abs(ms)/1000);return(ms<0?"−":"")+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function log(t,warn){var d=new Date();S.log.unshift({t:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+" "+t,w:!!warn});S.log=S.log.slice(0,80)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function cur(){for(var i=0;i<S.st.length;i++)if(S.st[i].s=="in_progress"||S.st[i].s=="available")return i;return -1}
+function live(){return S.status=="running"||S.status=="paused"}
+
+/* Перехід між етапами — лише після виконання або дії ведучого (ТЗ, п. 16) */
+function finishStage(i,how){
+ var x=S.st[i];if(x.s=="completed"||x.s=="skipped")return false;
+ x.s=how;x.at=elapsed();
+ log((how=="completed"?"✔ Пройдено: ":"⏭ Пропущено ведучим: ")+STAGES[i].n);
+ if(i+1<S.st.length){if(S.st[i+1].s=="locked")S.st[i+1].s="available"}
+ else win();
+ return true;
+}
+function win(){
+ if(S.rewarded){log("Повторний фінал проігноровано: нагорода вже видана",true);return}
+ S.rewarded=true;S.status="won";S.endedAt=now();
+ log("🏆 Фінал: 300 XP, Castle Explorer, королівський артефакт (видано один раз)");
+}
+function act(type,i){
+ var x=i!=null?S.st[i]:null;
+ if(type=="start"){if(!live()&&S.status!="idle")return;if(S.status=="idle"){S.status="running";S.startedAt=now();S.st[0].s="in_progress";log("▶ Гру розпочато: «"+S.team+"», учасників: "+S.players)}}
+ else if(type=="pause"){if(S.status=="running"){S.status="paused";S.pauseAt=now();log("⏸ Пауза")}else if(S.status=="paused"){S.pausedMs+=now()-S.pauseAt;S.pauseAt=0;S.status="running";log("▶ Продовжено")}}
+ else if(type=="stop"){if(!live())return;if(!confirm("Аварійно завершити гру? Таймер зупиниться."))return;if(S.status=="paused"){S.pausedMs+=now()-S.pauseAt;S.pauseAt=0}S.status="stopped";S.endedAt=now();log("⛔ Аварійне завершення",true)}
+ else if(type=="activate"){if(!live())return;if(x.s=="available"||x.s=="locked"){x.s="in_progress";log("Етап активовано ведучим: "+STAGES[i].n)}}
+ else if(type=="done"){if(!live())return;finishStage(i,"completed")}
+ else if(type=="skip"){if(!live())return;if(!confirm("Пропустити етап «"+STAGES[i].n+"»?"))return;finishStage(i,"skipped")}
+ else if(type=="sensor"){
+  if(!live()){log("Сигнал датчика «"+STAGES[i].n+"» відхилено: гра не йде",true)}
+  else if(x.s=="in_progress"){finishStage(i,"completed");log("Датчик підтвердив дію: "+STAGES[i].n)}
+  else if(x.s=="completed"||x.s=="skipped"){log("Повторний сигнал датчика «"+STAGES[i].n+"» проігноровано",true)}
+  else{log("Сигнал датчика «"+STAGES[i].n+"» відхилено: етап не активний",true)}
+ }
+ else if(type=="hint"){return}
+ /* наступний доступний етап стає активним автоматично */
+ if(S.status=="running"||S.status=="paused"){var c=cur();if(c>=0&&S.st[c].s=="available"&&!S.st.some(function(y){return y.s=="in_progress"}))S.st[c].s="in_progress"}
+ save();render();
+}
+function hint(i,lv){
+ var x=S.st[i];if(lv>x.h){x.h=lv;log("💡 Підказка H"+lv+": "+STAGES[i].n);save()}
+ render();var t=document.getElementById("ht"+i);t.hidden=false;t.textContent="H"+lv+": "+STAGES[i].h[lv-1];
+}
+
+function render(){
+ $("#team").value=S.team;$("#players").value=String(S.players);
+ var lock=S.status!="idle";$("#team").disabled=lock;$("#players").disabled=lock;
+ var st=$("#state"),map={idle:["Не почато",""],running:["У грі","run"],paused:["Пауза","pause"],stopped:["Завершено аварійно","end"],won:["Перемога","win"]};
+ st.textContent=map[S.status][0];st.className="state "+map[S.status][1];
+ $("#startBtn").disabled=S.status!="idle";
+ $("#pauseBtn").disabled=!live();$("#pauseBtn").textContent=S.status=="paused"?"▶ Продовжити":"⏸ Пауза";
+ $("#stopBtn").disabled=!live();
+ var hints=0,skips=0,done=0;S.st.forEach(function(x){hints+=x.h;if(x.s=="skipped")skips++;if(x.s=="completed"||x.s=="skipped")done++});
+ $("#hintCnt").textContent=hints;$("#skipCnt").textContent=skips;$("#doneCnt").textContent=done+" / "+STAGES.length;
+ var a=-1;S.st.forEach(function(x,i){if(x.s=="in_progress")a=i});$("#curStage").textContent=a>=0?(a+1)+". "+STAGES[a].n:(S.status=="won"?"Фінал":"—");
+ tick();
+ $("#stages").innerHTML=STAGES.map(function(g,i){var x=S.st[i],can=live();
+  return'<li class="st '+x.s+'"><div class="top"><h3>'+(i+1)+". "+esc(g.n)+'</h3><span class="pill '+x.s+'">'+LABEL[x.s]+'</span></div>'+
+  '<p class="meta">⏱ '+g.t+' · відкриває: '+esc(g.out)+(x.at!=null?" · о "+fmt(x.at):"")+'</p>'+
+  '<p class="ans">Відповідь: <span>'+esc(g.ans)+'</span></p>'+
+  '<div class="hints" role="group" aria-label="Підказки для етапу '+(i+1)+'">'+[1,2,3].map(function(l){return'<button data-a="hint" data-i="'+i+'" data-l="'+l+'" aria-pressed="'+(x.h>=l)+'">H'+l+'</button>'}).join("")+'</div>'+
+  '<div class="htext" id="ht'+i+'" hidden></div>'+
+  '<div class="acts">'+
+   (x.s=="available"||x.s=="locked"?'<button data-a="activate" data-i="'+i+'"'+(can?"":" disabled")+'>Відкрити вручну</button>':'')+
+   '<button class="gold" data-a="done" data-i="'+i+'"'+(can&&x.s=="in_progress"?"":" disabled")+'>✔ Пройдено</button>'+
+   '<button data-a="skip" data-i="'+i+'"'+(can&&(x.s=="in_progress"||x.s=="available")?"":" disabled")+'>⏭ Пропустити</button>'+
+   '<button data-a="sensor" data-i="'+i+'">📡 Сигнал датчика</button>'+
+  '</div></li>'}).join("");
+ $("#log").innerHTML=S.log.map(function(l){return'<li'+(l.w?' class="warn"':"")+'>'+esc(l.t)+'</li>'}).join("")||"<li>Подій ще немає</li>";
+ $("#win").hidden=S.status!="won";
+ if(S.status=="won")$("#winInfo").textContent="Команда «"+S.team+"» ("+S.players+" учасн.) · час: "+fmt(elapsed())+" · підказок: "+hints+" · пропущено: "+skips+". Підказки не зменшують нагороду.";
+}
+function tick(){
+ var e=elapsed(),left=DUR-e;$("#clock").textContent=fmt(left);$("#clock").classList.toggle("low",left<5*60*1000);$("#elapsed").textContent=fmt(e);
+}
+setInterval(function(){if(S.status=="running")tick()},500);
+
+document.addEventListener("click",function(ev){var b=ev.target.closest("button[data-a]");if(!b)return;var i=+b.dataset.i;
+ if(b.dataset.a=="hint")return hint(i,+b.dataset.l);act(b.dataset.a,i)});
+$("#startBtn").onclick=function(){act("start")};
+$("#pauseBtn").onclick=function(){act("pause")};
+$("#stopBtn").onclick=function(){act("stop")};
+$("#newGame").onclick=function(){if(live()&&!confirm("Гра ще йде. Почати нову?"))return;var t=S.team,p=S.players;S=fresh();S.team=t;S.players=p;save();render()};
+$("#team").oninput=function(){S.team=this.value.trim()||"Команда";save()};
+$("#players").onchange=function(){S.players=+this.value;save()};
+/* Відновлення після збою: стан і таймер беруться зі збереженого (TC-12) */
+if(live())log("↻ Сесію відновлено після перезавантаження, етап збережено");
+save();render();
+})();
+</script>
+</body>
+</html>
