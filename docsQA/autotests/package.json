@@ -1,0 +1,11 @@
+{
+  "name": "keytopia-autotests",
+  "private": true,
+  "description": "Автотести логіки KEYTOPIA (jsdom, без браузера)",
+  "scripts": {
+    "test": "node online.test.js && node host.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}
